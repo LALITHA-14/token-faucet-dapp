@@ -1,30 +1,25 @@
-import hre from "hardhat";
+const { ethers } = require("hardhat");
 
 async function main() {
-    const [deployer] = await hre.ethers.getSigners();
-    console.log("Deploying contracts with account:", deployer.address);
+  const Token = await ethers.getContractFactory("YourToken");
+  const token = await Token.deploy();
+  await token.waitForDeployment();
 
-    // Deploy TokenFaucet first
-    const FaucetFactory = await hre.ethers.getContractFactory("TokenFaucet");
-    const faucet = await FaucetFactory.deploy();
-    await faucet.waitForDeployment();
-    console.log("TokenFaucet deployed to:", faucet.target);
+  const tokenAddress = await token.getAddress();
+  console.log("Token:", tokenAddress);
 
-    // Deploy Token
-    const TokenFactory = await hre.ethers.getContractFactory("Token");
-    const token = await TokenFactory.deploy(faucet.target);
-    await token.waitForDeployment();
-    console.log("Token deployed to:", token.target);
+  const Faucet = await ethers.getContractFactory("TokenFaucet");
+  const faucet = await Faucet.deploy(tokenAddress);
+  await faucet.waitForDeployment();
 
-    // Set token in faucet
-    const tx = await faucet.setToken(token.target);
-    await tx.wait();
-    console.log("Token linked to Faucet");
+  const faucetAddress = await faucet.getAddress();
+  console.log("Faucet:", faucetAddress);
+
+  await token.setFaucet(faucetAddress);
+  console.log("Faucet set as minter");
 }
 
-main()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error(error);
-    process.exit(1);
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
 });

@@ -2,22 +2,21 @@
 pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
 
-contract Token is ERC20 {
-    uint256 public constant MAX_SUPPLY = 1_000_000 * 10**18;
+contract YourToken is ERC20, Ownable {
+    uint256 public constant MAX_SUPPLY = 1_000_000 * 1e18;
     address public faucet;
 
-    constructor(address _faucet) ERC20("FaucetToken", "FTK") {
+    constructor() ERC20("YourToken", "YTK") Ownable(msg.sender) {}
+
+    function setFaucet(address _faucet) external onlyOwner {
         faucet = _faucet;
     }
 
-    modifier onlyFaucet() {
+    function mint(address to, uint256 amount) external {
         require(msg.sender == faucet, "Only faucet can mint");
-        _;
-    }
-
-    function mint(address to, uint256 amount) external onlyFaucet {
-        require(totalSupply() + amount <= MAX_SUPPLY, "Exceeds max supply");
+        require(totalSupply() + amount <= MAX_SUPPLY, "Max supply exceeded");
         _mint(to, amount);
     }
 }

@@ -1,50 +1,31 @@
 import { ethers } from "ethers";
-import TokenAbi from "../../artifacts/contracts/Token.sol/Token.json";
-import FaucetAbi from "../../artifacts/contracts/TokenFaucet.sol/TokenFaucet.json";
 
-const tokenAddress = import.meta.env.VITE_TOKEN_ADDRESS;
-const faucetAddress = import.meta.env.VITE_FAUCET_ADDRESS;
+const TOKEN_ADDRESS = import.meta.env.VITE_TOKEN_ADDRESS;
+const FAUCET_ADDRESS = import.meta.env.VITE_FAUCET_ADDRESS;
 
-export let provider, signer;
+const tokenABI = [
+  "function balanceOf(address) view returns (uint256)"
+];
 
-export async function connectWallet() {
-  if (!window.ethereum) throw new Error("MetaMask not found");
-  await window.ethereum.request({ method: "eth_requestAccounts" });
-  provider = new ethers.BrowserProvider(window.ethereum);
-  signer = await provider.getSigner();
-  return signer.getAddress();
-}
+const faucetABI = [
+  "function requestTokens()",
+  "function canClaim(address) view returns (bool)",
+  "function remainingAllowance(address) view returns (uint256)"
+];
 
-export function getTokenContract() {
-  return new ethers.Contract(tokenAddress, TokenAbi.abi, signer);
-}
+export const getProvider = () => {
+  return new ethers.BrowserProvider(window.ethereum);
+};
 
-export function getFaucetContract() {
-  return new ethers.Contract(faucetAddress, FaucetAbi.abi, signer);
-}
+export const getSigner = async () => {
+  const provider = getProvider();
+  return await provider.getSigner();
+};
 
-export async function getBalance(address) {
-  const token = getTokenContract();
-  return (await token.balanceOf(address)).toString();
-}
-
-export async function canClaim(address) {
-  const faucet = getFaucetContract();
-  return faucet.canClaim(address);
-}
-
-export async function getRemainingAllowance(address) {
-  const faucet = getFaucetContract();
-  return (await faucet.remainingAllowance(address)).toString();
-}
-
-export async function requestTokens() {
-  const faucet = getFaucetContract();
-  const tx = await faucet.requestTokens();
-  await tx.wait();
-  return tx.hash;
-}
-
-export function getContractAddresses() {
-  return { token: tokenAddress, faucet: faucetAddress };
-}
+export const getContracts = async () => {
+  const signer = await getSigner();
+  return {
+    token: new ethers.Contract(TOKEN_ADDRESS, tokenABI, signer),
+    faucet: new ethers.Contract(FAUCET_ADDRESS, faucetABI, signer)
+  };
+};

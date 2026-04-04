@@ -1,20 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Faucet Token DApp</title>
-</head>
-<body>
-  <h1>Faucet Token DApp</h1>
-
-  <button id="connectBtn">Connect Wallet</button>
-  <p id="walletAddress">Wallet not connected</p>
-
-  <button id="getTokensBtn" disabled>Get 100 Tokens</button>
-  <p id="status"></p>
-
-  <!-- ethers MUST come first -->
-  <script src="https://unpkg.com/ethers@6.16.0/dist/ethers.umd.min.js"></script>
-  <script src="./app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Token Faucet</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>

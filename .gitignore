@@ -1,17 +1,31 @@
-node_modules
+# Node
+node_modules/
+frontend/node_modules/
+
+# Env
 .env
 
-# Hardhat files
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Hardhat
 /cache
 /artifacts
 
-# TypeChain files
+# TypeChain
 /typechain
 /typechain-types
 
-# solidity-coverage files
+# Coverage
 /coverage
 /coverage.json
 
-# Hardhat Ignition default folder for deployments against a local node
+# Ignition
 ignition/deployments/chain-31337
+
+# Build outputs
+frontend/dist

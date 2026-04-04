@@ -1,60 +1,77 @@
-import React, { useState, useEffect } from "react";
-import * as evalFunctions from "./utils/eval";
+import { useState } from "react";
+import { getContracts } from "./utils/contracts";
 
-export default function App() {
-  const [address, setAddress] = useState(null);
+function App() {
+  const [address, setAddress] = useState("");
   const [balance, setBalance] = useState("0");
-  const [canClaim, setCanClaim] = useState(false);
-  const [remaining, setRemaining] = useState("0");
-  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState("");
 
   const connectWallet = async () => {
-    try {
-      const addr = await evalFunctions.window.__EVAL__.connectWallet();
-      setAddress(addr);
-      refreshData(addr);
-    } catch (err) {
-      alert(err.message);
+  try {
+    if (!window.ethereum) {
+      alert("MetaMask not installed!");
+      return;
     }
-  };
 
-  const refreshData = async (addr) => {
-    const bal = await evalFunctions.window.__EVAL__.getBalance(addr);
-    const claimable = await evalFunctions.window.__EVAL__.canClaim(addr);
-    const rem = await evalFunctions.window.__EVAL__.getRemainingAllowance(addr);
-    setBalance(bal);
-    setCanClaim(claimable);
-    setRemaining(rem);
+    const accounts = await window.ethereum.request({
+      method: "eth_requestAccounts",
+    });
+
+    console.log("Connected:", accounts[0]);
+
+    setAddress(accounts[0]);
+    loadBalance(accounts[0]);
+
+  } catch (err) {
+  console.error(err);
+
+  if (err.reason) {
+    setStatus(err.reason);
+  } else if (err.data?.message) {
+    setStatus(err.data.message);
+  } else {
+    setStatus(err.message);
+  }
+}
+};
+
+  const loadBalance = async (addr) => {
+    const { token } = await getContracts();
+    const bal = await token.balanceOf(addr);
+    setBalance(bal.toString());
   };
 
   const claimTokens = async () => {
-    setLoading(true);
     try {
-      await evalFunctions.window.__EVAL__.requestTokens();
-      await refreshData(address);
-      alert("Tokens claimed!");
+      setStatus("Processing...");
+      const { faucet } = await getContracts();
+      const tx = await faucet.requestTokens();
+      await tx.wait();
+      setStatus("Success!");
+      loadBalance(address);
     } catch (err) {
-      alert(err.message);
-    } finally {
-      setLoading(false);
+      setStatus(err.reason || "Transaction failed");
     }
   };
 
   return (
-    <div>
-      <h1>Faucet DApp</h1>
+    <div style={{ padding: "20px" }}>
+      <h1>Token Faucet DApp 🚀</h1>
+
       {!address ? (
         <button onClick={connectWallet}>Connect Wallet</button>
       ) : (
         <>
-          <p>Address: {address}</p>
-          <p>Balance: {balance}</p>
-          <p>Remaining allowance: {remaining}</p>
-          <button onClick={claimTokens} disabled={!canClaim || loading}>
-            {loading ? "Processing..." : "Claim Tokens"}
-          </button>
+          <p><b>Address:</b> {address}</p>
+          <p><b>Balance:</b> {balance}</p>
+
+          <button onClick={claimTokens}>Claim Tokens</button>
+
+          <p>{status}</p>
         </>
       )}
     </div>
   );
 }
+
+export default App;
